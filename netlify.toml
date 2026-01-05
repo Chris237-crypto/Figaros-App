@@ -1,0 +1,10 @@
+# Netlify configuration for Vite + React SPA
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Redirects for SPA - handle client-side routing
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

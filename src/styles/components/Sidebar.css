@@ -1,0 +1,30 @@
+/* Contenedor general */
+.sidebar-container { position: relative; }
+
+/* Botón hamburguesa */
+.menu-btn {
+  position: absolute; top: 15px; left: 15px;
+  font-size: 22px; background: #222; color: #fff;
+  border: none; padding: 8px 12px; cursor: pointer;
+  border-radius: 5px; z-index: 1001;
+}
+
+/* Drawer */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: 240px; background: #111; color: white;
+  padding-top: 60px; transition: transform 0.3s ease;
+  transform: translateX(-100%); z-index: 1000;
+}
+.sidebar.open { transform: translateX(0); }
+
+/* Items */
+.sidebar ul { list-style: none; padding: 0; margin: 0; }
+.sidebar ul li {
+  padding: 14px 18px; border-bottom: 1px solid #272727;
+  cursor: pointer; user-select: none;
+}
+.sidebar ul li:hover { background: #2a2a2a; }
+.sidebar ul li.active {
+  background: linear-gradient(90deg, #1f6feb 0%, #0d419d 100%);
+}

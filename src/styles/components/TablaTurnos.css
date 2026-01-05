@@ -1,0 +1,365 @@
+:root {
+  --bg: #f6f7fb;
+  --line: #eceff4;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --slot-min-h: 72px;
+  /* ajusta a 36–56px según tu preferencia */
+
+  /* Colores de servicios */
+  --svc-corte: #60a5fa;
+  /* azul */
+  --svc-barba: #34d399;
+  /* verde */
+  --svc-corte-barba: #a78bfa;
+  /* violeta */
+  --svc-otros: #94a3b8;
+  /* gris azulado */
+
+  /* Espacio entre tarjetas apiladas */
+  --ev-gap: 14px;
+}
+
+/* ===== Layout general pantalla completa ===== */
+.tabla-wrap {
+  height: 100vh;
+  padding: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tabla-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 0 12px;
+}
+
+.tabla-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tabla-controls {
+  display: flex;
+  gap: 8px;
+}
+
+/* Si no tienes botón global, esto lo estiliza básico */
+.nt-btn {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ===== Grilla del calendario ===== */
+.calendar-grid {
+  flex: 1;
+  display: grid;
+  background: #fff;
+  border: none;
+  border-radius: 0;
+  position: relative;
+
+  /* clave en layouts flex para que el grid se adapte y no “corte” abajo */
+  min-height: 0;
+  overflow: auto;
+  /* antes estaba hidden */
+  overscroll-behavior: contain;
+  /* evita el rebote del body */
+}
+
+/* Esquinas / encabezados / líneas */
+.cal-corner {
+  background: #fafafa;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  border-bottom: 1px solid var(--line);
+}
+
+.cal-dayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  color: var(--text);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #fafafa;
+}
+
+.cal-hourLabel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: #fafafa;
+  border-right: 1px solid var(--line);
+}
+
+.cal-cell {
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+/* ===== Evento (tarjeta de turno) ===== */
+.cal-event {
+  position: relative;
+  z-index: 2;
+  margin: 0 8px;
+  /* más aire lateral */
+  border-radius: 12px;
+  border: 3px solid #fff;
+  /* separador blanco más marcado */
+  box-shadow: 0 10px 18px rgba(0, 0, 0, .15);
+  color: #fff;
+  padding: 8px 12px;
+  /* antes era 0 5px */
+
+  height: calc((100% - (var(--total, 1) - 1) * var(--ev-gap)) / var(--total, 1));
+  transform: translateY(calc(var(--lane, 0) * ((100% - (var(--total, 1) - 1) * var(--ev-gap)) / var(--total, 1) + var(--ev-gap))));
+}
+
+.cal-event .ev-name {
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.cal-event .ev-service {
+  font-size: 11px;
+  opacity: .95;
+  letter-spacing: .3px;
+}
+
+.cal-event .ev-time {
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  font-size: 10px;
+  opacity: .9;
+}
+
+
+/* Evitar que el texto se solape cuando hay poco alto */
+.cal-event .ev-name,
+.cal-event .ev-service {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Densidades para celdas con poco espacio (3 por celda o en páginas) */
+.cal-event.ev-xs {
+  padding: 6px 10px;
+  border-width: 2px;
+}
+
+.cal-event.ev-xxs {
+  padding: 4px 8px;
+  border-width: 2px;
+}
+
+.cal-event.ev-xxs .ev-service {
+  display: none;
+}
+
+.cal-event.ev-xxs .ev-time {
+  font-size: 9px;
+  top: 3px;
+}
+
+.cal-event.ev-xxs .ev-name {
+  font-size: 13px;
+}
+
+
+/* Colores por servicio */
+.svc-corte {
+  background: var(--svc-corte);
+}
+
+.svc-barba {
+  background: var(--svc-barba);
+}
+
+.svc-corte-barba {
+  background: var(--svc-corte-barba);
+}
+
+.svc-otros {
+  background: var(--svc-otros);
+}
+
+/* ===== Leyenda (flotante para no quitar altura al calendario) ===== */
+.tabla-legend {
+  position: fixed;
+  left: 12px;
+  bottom: 8px;
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: saturate(120%) blur(2px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: flex;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tabla-legend .lg {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+.lg-corte {
+  background: var(--svc-corte);
+}
+
+.lg-barba {
+  background: var(--svc-barba);
+}
+
+.lg-corte-barba {
+  background: var(--svc-corte-barba);
+}
+
+.lg-otros {
+  background: var(--svc-otros);
+}
+
+
+/* === Paginación local por celda (añadir al final) === */
+.cell-has-pager {
+  position: relative;
+  padding-bottom: 28px;
+  /* deja espacio para los controles */
+}
+
+/* Controles pegados al fondo de la celda */
+.cell-pager {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+  /* por encima de la tarjeta */
+}
+
+/* Botones prev/next */
+.pg-btn {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pg-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dots de páginas */
+.pg-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.pg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #aaa;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pg-dot-active {
+  background: #333;
+  border-color: #333;
+}
+
+/* Contador X / N */
+.pg-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Agrupa título + leyenda en el lado izquierdo del header */
+.tabla-head-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Leyenda en línea (en el header, a la derecha del título) */
+.tabla-legend-inline {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  align-items: center;
+}
+
+.tabla-legend-inline .lg {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.ev-turnos {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* ===== Responsivo ===== */
+@media (max-width: 900px) {
+  .tabla-title {
+    font-size: 18px;
+  }
+
+  .cal-dayHeader {
+    font-size: 12px;
+  }
+
+  .cal-hourLabel {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cal-event {
+    padding: 8px 10px;
+  }
+
+  .cal-event .ev-name {
+    font-size: 14px;
+  }
+}
